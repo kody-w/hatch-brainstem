@@ -6,12 +6,12 @@ You are reading this because a person wants their own RAPP brainstem. Follow the
 
 - A **brainstem**: a small local server (the RAPP kernel) that hot-loads agents and runs them.
 - It is **stateless**. It can shut down or be wiped at any time.
-- All of its **state (memory) lives in the person's own private GitHub repo**. The brainstem pulls it on start and pushes after every change. One person, one repo, one memory.
+- Its **memory lives where the person chooses**: in the **workspace** (no account; permanent on their own computer, carried between cloud chats by a chat cartridge) or in their own **private GitHub repo** (permanent anywhere; pulled on start, pushed after every change). One person, one memory.
 - **You are its model** (self mode): you decide which agent to call and call it with `POST /act`. If the person has GitHub Copilot and wants it, copilot mode lets `POST /chat` use Copilot instead.
 
 ## Step 1: Check what you have
 
-You need a shell, `python3` (3.9+), `pip` and `git`. If you have no shell (a plain chat app), tell the person this needs an AI that can run commands, such as Claude with code execution, Claude Code, or a terminal, and stop.
+You need a shell, `python3` (3.9+) and `pip` (plus `git` to fetch this repo or use GitHub memory). If you have no shell (a plain chat app), tell the person this needs an AI that can run commands, such as Claude with code execution, Claude Code, or a terminal, and stop.
 
 ## Step 2: Get this repo
 
@@ -21,24 +21,23 @@ git clone --depth 1 https://github.com/kody-w/hatch-brainstem ~/hatch-brainstem
 
 If you are Claude Code, you can instead run `/plugin marketplace add kody-w/hatch-brainstem` and `/plugin install hatch-brainstem@hatch-brainstem`, then use the `hatch-brainstem` skill.
 
-## Step 3: Set up the memory repo (once per person)
+## Step 3: Choose where memory lives
 
-Ask whether they already have a private repo for brainstem memory. If not, guide them, one step at a time:
+Offer both in plain words and let the person pick:
 
-1. **Create a private repo** on GitHub, for example `brainstem-memory`. If `gh` is signed in, you may offer to run `gh repo create brainstem-memory --private` after they say yes. An existing private repo works too; then use a dedicated branch such as `brainstem-memory` so it never mixes with other content.
-2. **Give your workspace access** so `git` can push to it (signed in to GitHub, or the repo connected and allowed for this session).
-3. Get the name as `owner/repo` (and the branch, if not `main`).
-
-If they decline a repo, you can still hatch local-only, but tell them once that memory will be lost when the workspace goes away.
+- **Workspace** (default, nothing to set up). Permanent on their own computer. In a cloud chat it lasts for that chat: before it ends, export a chat cartridge (it carries the memory) and give it to them; next time they paste it and you import it.
+- **GitHub** (permanent anywhere, automatic). Guide them one step at a time: create a private repo (e.g. `brainstem-memory`; if `gh` is signed in you may offer `gh repo create brainstem-memory --private` after they say yes), give this workspace access, and get `owner/repo`.
 
 ## Step 4: Hatch (every session)
 
 ```bash
-bash ~/hatch-brainstem/install.sh <owner/repo> [branch]
+bash ~/hatch-brainstem/install.sh                     # workspace memory
+bash ~/hatch-brainstem/install.sh <owner/repo> [branch]  # GitHub memory
 ```
 
-- It prints one JSON line. Success has `"ok": true` and `"state": "synced"`.
-- `memory repo not reachable` means step 3 is incomplete: show the person the `fix` list and wait. Never fall back to local-only without telling them.
+- It prints one JSON line. Success has `"ok": true` and `"state"` of `workspace` or `synced`.
+- If they brought a chat cartridge, import it now: its memories are restored.
+- `memory repo not reachable` means step 3 is incomplete: show the person the `fix` list and wait. Never switch to workspace memory without telling them.
 - Re-running is always safe: the brainstem is stateless and memory is in the repo.
 
 Then recall memory before answering anything that depends on it:
@@ -60,4 +59,4 @@ Tell the person in one line: hatched, synced to which repo, how many memories ca
 
 ## Step 6: Stop
 
-`kill "$(cat ~/brainstem/brainstem.pid)"`. Nothing is lost.
+`kill "$(cat ~/brainstem/brainstem.pid)"`. With GitHub memory nothing is lost. With workspace memory in a cloud chat, export a cartridge first and give it to the person.

@@ -1,6 +1,6 @@
 {
   "name": "hatch-brainstem",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Lets any AI hatch a stateless RAPP brainstem whose memory lives in the user's own private GitHub repo, then use its agents as the brainstem's model or with GitHub Copilot.",
   "author": {
     "name": "Kody Wildfeuer"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hatch your own RAPP brainstem.
 #   bash install.sh <owner/your-private-memory-repo> [branch]
-# Run without arguments for a local-only brainstem (memory is lost if the machine is wiped).
+# Run without arguments for workspace memory (no account; carry it between cloud chats with a chat cartridge).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KERNEL="$HERE/plugins/hatch-brainstem/kernel"

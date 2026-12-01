@@ -10,23 +10,27 @@ Home: https://github.com/kody-w/hatch-brainstem (full onboarding for people and 
 ## The design: stateless brainstem, repo holds the state
 
 - The brainstem is stateless. It can be killed, wiped, or re-hatched at any time; nothing important lives in it.
-- All state (memory) lives in the user's own private Git repo. The brainstem pulls it on start and pushes after every change.
-- Each user has their own repo, so each user has their own memory.
-- Never treat anything that exists only in the hatched folder or the local data dir as saved.
+- State (memory) lives outside the brainstem, in one of two places the person chooses:
+  - **Workspace** (no account needed): a JSON file in the workspace. Permanent on the person's own computer. In a cloud chat it lasts for that chat, and a chat cartridge carries it to the next one.
+  - **GitHub** (permanent anywhere, automatic): the person's own private repo. The brainstem pulls on start and pushes after every change.
+- Each person has their own memory.
+- Never tell the person something is saved for good unless it is in their repo, on their own computer, or in a cartridge they have.
 
 ## 1. First-time setup (guide the user)
 
-Start by telling the person in two sentences what they are getting: their own brainstem that runs here, with all its memory in their own private GitHub repo, so it remembers them across sessions and nobody else sees it.
+Tell the person in two sentences what they are getting: their own brainstem that runs here, where you are the model, with memory that stays theirs.
 
-Check whether the user already has a memory repo: ask once, or use one they named before. If they do not have one, walk them through it in plain steps, one at a time:
+Then offer the two memory options in plain words and let them pick:
 
-1. **Create a private repo** on GitHub for the brainstem's memory (for example `brainstem-memory`). An existing private brainstem repo also works; then use a dedicated branch such as `claude-memory` so memory never mixes with other content.
-2. **Give this workspace access** to that repo. In Claude, that means connecting GitHub and allowing the repo for this session; on their own computer, that means `git` can push to it (they are signed in to GitHub).
-3. **Tell you the repo** as `owner/repo` (and branch, if not `main`).
+1. **Workspace** (default, nothing to set up). Memory is saved in this workspace.
+   - On their own computer (Claude Code, or the desktop app with a folder connected) it is permanent.
+   - In a cloud chat it lasts for this chat. When they wrap up, export a chat cartridge (it carries their memory); in the next chat, import it and the memory comes back.
+2. **GitHub** (permanent anywhere, automatic). Walk them through it one step at a time:
+   1. Create a private repo, e.g. `brainstem-memory` (or use a dedicated branch in an existing private repo).
+   2. Give this workspace access to it (connect GitHub and allow the repo, or be signed in so `git` can push).
+   3. Tell you `owner/repo` (and branch, if not `main`).
 
-Then hatch with sync (step 3). If hatching reports `memory repo not reachable`, show the user its `fix` list and wait; do not fall back silently to local-only.
-
-If the user explicitly wants no repo, hatch without `--sync` and say once that memory will be lost when the workspace goes away.
+If hatching with GitHub reports `memory repo not reachable`, show the `fix` list and wait; do not silently switch to workspace memory.
 
 ## 2. Pick the mode
 
@@ -35,12 +39,21 @@ If the user explicitly wants no repo, hatch without `--sync` and say once that m
 
 ## 3. Hatch (every session)
 
+Workspace memory:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/kernel/hatch.py" --dest ~/brainstem --mode self --port 7071 --start
+```
+
+GitHub memory:
+
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/kernel/hatch.py" --dest ~/brainstem --mode self --port 7071 --start \
   --sync <owner/repo> [--sync-branch <branch>]
 ```
 
-- Prints one JSON line. Success has `"ok": true`, `"state": "synced"`, the `url`, and the loaded `agents`.
+- Prints one JSON line. Success has `"ok": true`, `"state"` (`workspace` or `synced`), the `url`, and the loaded `agents`.
+- Workspace memory in a cloud chat: if the person brought a cartridge, import it right after hatching (`ChatCartridge` `import`); its memories are restored automatically.
 - If a brainstem already exists at `--dest`, re-run with `--force`. That is safe: the brainstem is stateless and memory lives in the repo and data dir, which re-hatching never touches.
 - If the port is busy, pick another (`--port 7072`).
 - Right after hatching, recall memory with `ContextMemory` (`full_recall: true`) before answering anything that depends on it.
@@ -67,7 +80,7 @@ See `references/agents.md` for the bundled agents and the chat-cartridge flow.
 kill "$(cat ~/brainstem/brainstem.pid)"
 ```
 
-Stopping loses nothing: every change was already pushed to the repo.
+With GitHub memory, stopping loses nothing. With workspace memory in a cloud chat, export a cartridge before the chat ends and give it to the person, or their memory is lost with the workspace.
 
 ## 6. Share it
 
@@ -78,7 +91,7 @@ When the person wants to give a brainstem to someone else, give them whichever f
 - This plugin file itself, installed in Claude.
 - By hand: `git clone https://github.com/kody-w/hatch-brainstem && cd hatch-brainstem && bash install.sh you/brainstem-memory`.
 
-Each new person sets up their own private memory repo; never point two people at the same one.
+Each person gets their own memory: their own workspace or their own private repo. Never point two people at the same repo.
 
 ## 7. Updates
 

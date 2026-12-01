@@ -62,7 +62,7 @@ def main():
             print(json.dumps({"ok": False, "error": "pip install failed", "detail": r.stderr[-400:]}))
             sys.exit(1)
 
-    out = {"ok": True, "state": "synced" if a.sync else "local-only", "dest": dest, "mode": a.mode, "port": a.port,
+    out = {"ok": True, "state": "synced" if a.sync else "workspace", "dest": dest, "mode": a.mode, "port": a.port,
            "version": open(os.path.join(dest, "VERSION")).read().strip()}
     if a.start:
         log = open(os.path.join(dest, "brainstem.log"), "a")
@@ -94,8 +94,9 @@ def main():
             except Exception:
                 pass
     if not a.sync:
-        out["warning"] = ("Memory is local-only and is lost when this workspace goes away. "
-                          "The brainstem is stateless by design: give it a private repo with --sync owner/repo to hold its state.")
+        out["note"] = ("Memory lives in this workspace. On your own computer that is permanent. In a cloud chat it lasts "
+                       "for this chat: wrap up with a chat cartridge to carry it to the next one, or add a private "
+                       "GitHub repo with --sync owner/repo to keep it everywhere automatically.")
     print(json.dumps(out))
     sys.exit(0 if out["ok"] else 1)
 
