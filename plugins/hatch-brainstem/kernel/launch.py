@@ -118,6 +118,35 @@ def _after(resp):
         sync_push()   # synchronous so the memory is saved before the caller moves on
     return resp
 
+def _mem_store():
+    return local_storage.AzureFileStorageManager()
+
+@brainstem.app.route("/memory", methods=["GET"])
+def memory_get():
+    """The whole memory, for the AI to save wherever this person's state lives."""
+    data = _mem_store().read_json() or {}
+    return jsonify({"entries": data if isinstance(data, dict) else {}})
+
+@brainstem.app.route("/memory", methods=["POST"])
+def memory_load():
+    """Merge saved memory back in on hatch. Never overwrites an existing entry."""
+    d = request.get_json(force=True, silent=True) or {}
+    entries = d.get("entries")
+    if not isinstance(entries, dict):
+        return jsonify({"error": "entries must be an object"}), 400
+    store = _mem_store()
+    current = store.read_json() or {}
+    if not isinstance(current, dict):
+        current = {}
+    added = 0
+    for k, v in entries.items():
+        if k not in current and isinstance(v, dict):
+            current[k] = v
+            added += 1
+    if added:
+        store.write_json(current)
+    return jsonify({"restored": added, "total": len(current)})
+
 @brainstem.app.route("/mode", methods=["GET"])
 def mode():
     return jsonify({"mode": args.mode, "port": args.port, "data_dir": args.data_dir, "sync": sync_state})

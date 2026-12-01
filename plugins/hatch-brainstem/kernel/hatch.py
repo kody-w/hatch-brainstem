@@ -94,9 +94,9 @@ def main():
             except Exception:
                 pass
     if not a.sync:
-        out["note"] = ("Memory lives in this workspace. On your own computer that is permanent. In a cloud chat it lasts "
-                       "for this chat: wrap up with a chat cartridge to carry it to the next one, or add a private "
-                       "GitHub repo with --sync owner/repo to keep it everywhere automatically.")
+        out["note"] = ("Memory is in this workspace. On your own computer that is permanent. In a cloud chat, save it to "
+                       "the person's memory home after each change (Claude memory page via GET /memory, or a private "
+                       "repo with --sync owner/repo) and restore it on hatch with POST /memory.")
     print(json.dumps(out))
     sys.exit(0 if out["ok"] else 1)
 

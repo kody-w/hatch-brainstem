@@ -3,9 +3,7 @@
 A **brainstem** is a small local AI agent server from [RAPP](https://github.com/kody-w/RAPP). This repo lets anyone hatch their own, from scratch, and have the AI they already use run it.
 
 - **Stateless brainstem.** It can shut down anytime and nothing is lost.
-- **Your memory stays yours, where you choose.**
-  - *Workspace* (no account): saved where your AI runs. Permanent on your own computer; in a cloud chat, a chat cartridge carries it to the next chat.
-  - *GitHub*: your own private repo, permanent anywhere and automatic.
+- **It remembers you automatically.** Memory saves after every change to a home that outlives the chat: a private *Brainstem Memory* page in your Claude account (no other account needed), your own computer, or your own private GitHub repo. Nothing to wrap up or export.
 - **Your AI is the model.** It decides which agents to call (or use GitHub Copilot if you prefer).
 
 ## Start here
@@ -14,7 +12,7 @@ A **brainstem** is a small local AI agent server from [RAPP](https://github.com/
 
 > Read https://github.com/kody-w/hatch-brainstem/blob/main/HATCH.md and hatch my brainstem.
 
-It asks where your memory should live and walks you through it.
+It sets up where your memory lives and tells you.
 
 **Claude Code plugin:**
 
@@ -29,7 +27,7 @@ Then say "hatch my brainstem."
 
 ```bash
 git clone https://github.com/kody-w/hatch-brainstem && cd hatch-brainstem
-bash install.sh                        # workspace memory, nothing to set up
+bash install.sh                        # memory on this computer
 bash install.sh you/brainstem-memory   # or: memory in your own private GitHub repo
 ```
 

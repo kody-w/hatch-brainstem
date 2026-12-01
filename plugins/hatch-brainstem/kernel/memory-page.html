@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brainstem Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, private, a notebook that belongs to one person
+   IDEA: a card index drawer, each memory a filed card
+   PICTURE: the drawer itself, cards stacked by date, count large
+   COLOUR and TYPE: black and white plus one mint field; Space Grotesk + Inter
+   LAYOUT: mint band with count and search, then the card list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f10);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5f63,#a3a8ad);--mint:light-dark(#b8f5d0,#1d3a2a);--mintInk:light-dark(#0b3a22,#b8f5d0);--line:light-dark(#e6e7e8,#26282a);--card:light-dark(#fafafa,#16181a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.top{background:var(--mint);color:var(--mintInk)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,52px)/1.05 "Space Grotesk",system-ui,sans-serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 24px;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between}
+.count{font:700 clamp(56px,10vw,104px)/1 "Space Grotesk",system-ui,sans-serif}
+.count small{display:block;font:500 15px/1.3 Inter,system-ui,sans-serif}
+label{display:block;font-size:14px;margin-bottom:6px}
+input,select{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible{outline:3px solid var(--mintInk);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:12px}
+#q{width:min(320px,80vw)}
+.list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.card p{margin:0;font-size:17px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute);white-space:nowrap}
+.tag{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:24px 0}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+@media(max-width:600px){.card{grid-template-columns:1fr}.meta{white-space:normal}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap">
+    <h1>Your brainstem's memory</h1>
+    <p class="lede">Everything your brainstem remembers, kept here so it comes back in every new chat. Only you can open this page.</p>
+    <div class="row">
+      <div class="count" id="count">…<small id="when">Loading memories</small></div>
+      <div class="filters">
+        <div><label for="q">Search</label><input id="q" type="search" placeholder="Find a memory" autocomplete="off"></div>
+        <div><label for="theme">Kind</label><select id="theme"><option value="">All</option></select></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty" hidden></p>
+    <p class="note">Saved by your AI after every change. Your brainstem itself stays stateless; this page is where its memory lives.</p>
+  </div>
+</section>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let all = [];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase();
+    const t = $("theme").value;
+    const rows = all.filter(m => (!t || m.theme === t) && (!q || (m.message || "").toLowerCase().includes(q)));
+    $("list").innerHTML = rows.map(m =>
+      `<li class="card"><p>${esc(m.message)}</p><span class="meta">${esc(m.date)} ${esc(m.time)}</span><span class="tag">${esc(m.theme || "memory")}</span></li>`
+    ).join("");
+    $("empty").hidden = rows.length > 0;
+    $("empty").textContent = all.length ? "No memories match." : "No memories yet. Ask your AI to remember something.";
+  }
+
+  function load(data) {
+    const entries = (data && data.entries && typeof data.entries === "object") ? data.entries : {};
+    all = Object.values(entries).filter(m => m && typeof m === "object")
+      .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+    $("count").firstChild.textContent = String(all.length);
+    $("when").textContent = all.length === 1 ? "memory" : "memories";
+    const themes = [...new Set(all.map(m => m.theme).filter(Boolean))].sort();
+    const sel = $("theme"), cur = sel.value;
+    sel.innerHTML = '<option value="">All</option>' + themes.map(x => `<option>${esc(x)}</option>`).join("");
+    sel.value = themes.includes(cur) ? cur : "";
+    render();
+  }
+
+  $("q").addEventListener("input", render);
+  $("theme").addEventListener("change", render);
+
+  const timer = setTimeout(() => { $("when").textContent = "Couldn't load memories. Open this page in Claude while signed in."; }, 10000);
+  window.claude?.use?.("db").then(db => {
+    if (!db) { clearTimeout(timer); $("when").textContent = "Sign in to Claude to see your memories."; return; }
+    db.doc("memory/shared").onSnapshot(snap => {
+      clearTimeout(timer);
+      load(snap && snap.exists ? snap.data() : null);
+    }, () => { clearTimeout(timer); $("when").textContent = "Couldn't load memories."; });
+  }).catch(() => { clearTimeout(timer); $("when").textContent = "Couldn't load memories."; });
+}
+</script>
+</body>
+</html>

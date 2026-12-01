@@ -18,4 +18,4 @@ A cartridge is one JSON object: `exported_at`, `session_id`, `model`, `turns` (e
 
 ## Carrying memory in a cartridge
 
-Export includes the brainstem's memory under `brainstem_memory` (default; pass `include_memory: false` to leave it out). Import restores those memories into the brainstem (default; pass `restore_memory: false` to skip) and never overwrites an existing entry, so importing twice adds nothing. Import reports `memories_carried` and `memories_restored`. This is how workspace memory moves between cloud chats with no account.
+Export includes the brainstem's memory under `brainstem_memory` (default; pass `include_memory: false` to leave it out). Import restores those memories into the brainstem (default; pass `restore_memory: false` to skip) and never overwrites an existing entry, so importing twice adds nothing. Import reports `memories_carried` and `memories_restored`. Saving is automatic through the memory page or repo; carrying memory in a cartridge is for handing a chat to a different AI.

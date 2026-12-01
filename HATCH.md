@@ -6,7 +6,7 @@ You are reading this because a person wants their own RAPP brainstem. Follow the
 
 - A **brainstem**: a small local server (the RAPP kernel) that hot-loads agents and runs them.
 - It is **stateless**. It can shut down or be wiped at any time.
-- Its **memory lives where the person chooses**: in the **workspace** (no account; permanent on their own computer, carried between cloud chats by a chat cartridge) or in their own **private GitHub repo** (permanent anywhere; pulled on start, pushed after every change). One person, one memory.
+- Its **memory saves automatically** to a home that outlives the chat, so the person never wraps up or exports anything. One person, one memory.
 - **You are its model** (self mode): you decide which agent to call and call it with `POST /act`. If the person has GitHub Copilot and wants it, copilot mode lets `POST /chat` use Copilot instead.
 
 ## Step 1: Check what you have
@@ -21,22 +21,25 @@ git clone --depth 1 https://github.com/kody-w/hatch-brainstem ~/hatch-brainstem
 
 If you are Claude Code, you can instead run `/plugin marketplace add kody-w/hatch-brainstem` and `/plugin install hatch-brainstem@hatch-brainstem`, then use the `hatch-brainstem` skill.
 
-## Step 3: Choose where memory lives
+## Step 3: Pick the memory home
 
-Offer both in plain words and let the person pick:
+Choose for the person, in this order, and tell them in one line:
 
-- **Workspace** (default, nothing to set up). Permanent on their own computer. In a cloud chat it lasts for that chat: before it ends, export a chat cartridge (it carries the memory) and give it to them; next time they paste it and you import it.
-- **GitHub** (permanent anywhere, automatic). Guide them one step at a time: create a private repo (e.g. `brainstem-memory`; if `gh` is signed in you may offer `gh repo create brainstem-memory --private` after they say yes), give this workspace access, and get `owner/repo`.
+1. **You are Claude with Artifact tools** (`list_artifacts`, `db_get`, `db_write`): a private *Brainstem Memory* page in their Claude account. Follow "Claude memory page" in `plugins/hatch-brainstem/skills/hatch-brainstem/SKILL.md` (the page is `plugins/hatch-brainstem/kernel/memory-page.html`).
+2. **You run on their own computer**: the memory file on disk is already permanent.
+3. **Otherwise, or if they ask**: their own private GitHub repo. Guide them one step at a time: create a private repo (e.g. `brainstem-memory`; if `gh` is signed in you may offer `gh repo create brainstem-memory --private` after they say yes), give this workspace access, and get `owner/repo`.
+
+Restore on hatch with `POST /memory {"entries": ...}`; save after every memory change by reading `GET /memory` and writing it to the home. GitHub memory does both by itself.
 
 ## Step 4: Hatch (every session)
 
 ```bash
-bash ~/hatch-brainstem/install.sh                     # workspace memory
+bash ~/hatch-brainstem/install.sh                     # memory page or own computer
 bash ~/hatch-brainstem/install.sh <owner/repo> [branch]  # GitHub memory
 ```
 
 - It prints one JSON line. Success has `"ok": true` and `"state"` of `workspace` or `synced`.
-- If they brought a chat cartridge, import it now: its memories are restored.
+- Restore their memory from its home now (Step 3). If they pasted a chat cartridge, import it too.
 - `memory repo not reachable` means step 3 is incomplete: show the person the `fix` list and wait. Never switch to workspace memory without telling them.
 - Re-running is always safe: the brainstem is stateless and memory is in the repo.
 
@@ -59,4 +62,4 @@ Tell the person in one line: hatched, synced to which repo, how many memories ca
 
 ## Step 6: Stop
 
-`kill "$(cat ~/brainstem/brainstem.pid)"`. With GitHub memory nothing is lost. With workspace memory in a cloud chat, export a cartridge first and give it to the person.
+`kill "$(cat ~/brainstem/brainstem.pid)"`. Nothing is lost: every change was already saved to its home.

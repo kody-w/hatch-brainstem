@@ -4,9 +4,9 @@ Home and full onboarding: https://github.com/kody-w/hatch-brainstem
 
 Lets any AI hatch its own RAPP brainstem and use it.
 
-**Design:** the brainstem is stateless and can shut down any time; your AI is its model. Memory lives where you choose: in your **workspace** (no account; permanent on your own computer, carried between cloud chats by a chat cartridge) or in your own **private GitHub repo** (permanent anywhere, automatic).
+**Design:** the brainstem is stateless and can shut down any time; your AI is its model. Memory saves automatically to a home that outlives the chat: a private **Brainstem Memory** page in your Claude account (no other account needed), your own computer's disk, or your own private GitHub repo. You never have to wrap up or export anything.
 
-**Setup:** ask your AI to "hatch your brainstem". It asks where your memory should live and walks you through it.
+**Setup:** ask your AI to "hatch your brainstem". It picks where your memory lives and tells you.
 
 **What's inside:**
 - **Kernel:** unmodified RAPP `brainstem.py` (`kernel/VERSION`) with ManageMemory, ContextMemory and ChatCartridge agents.
