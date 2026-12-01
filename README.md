@@ -1,3 +1,7 @@
+> **This plugin now lives at [airaptr/owner-keeper](https://github.com/airaptr/owner-keeper).**
+> New installs should start there: it is this plugin plus a Keeper for everything you ask, every chat saved, and a shelf it grows from.
+> This repository stays up so existing installs keep working. It gets no new versions.
+
 # Hatch your own brainstem
 
 A **brainstem** is a small local AI agent server from [RAPP](https://github.com/kody-w/RAPP). This repo lets anyone hatch their own, from scratch, and have the AI they already use run it.
