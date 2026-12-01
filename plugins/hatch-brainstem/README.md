@@ -1,5 +1,7 @@
 # hatch-brainstem
 
+Home and full onboarding: https://github.com/kody-w/hatch-brainstem
+
 Lets any AI hatch its own RAPP brainstem and use it.
 
 **Design:** the brainstem is stateless and can shut down any time. All state lives in your own private GitHub repo: the brainstem pulls it when it starts and pushes after every change. Each person uses their own repo, so each person has their own memory.

@@ -5,6 +5,8 @@ description: This skill should be used when the user says "hatch a brainstem", "
 
 # Hatch and use a RAPP brainstem
 
+Home: https://github.com/kody-w/hatch-brainstem (full onboarding for people and AIs in `HATCH.md`).
+
 ## The design: stateless brainstem, repo holds the state
 
 - The brainstem is stateless. It can be killed, wiped, or re-hatched at any time; nothing important lives in it.
@@ -13,6 +15,8 @@ description: This skill should be used when the user says "hatch a brainstem", "
 - Never treat anything that exists only in the hatched folder or the local data dir as saved.
 
 ## 1. First-time setup (guide the user)
+
+Start by telling the person in two sentences what they are getting: their own brainstem that runs here, with all its memory in their own private GitHub repo, so it remembers them across sessions and nobody else sees it.
 
 Check whether the user already has a memory repo: ask once, or use one they named before. If they do not have one, walk them through it in plain steps, one at a time:
 
@@ -64,3 +68,18 @@ kill "$(cat ~/brainstem/brainstem.pid)"
 ```
 
 Stopping loses nothing: every change was already pushed to the repo.
+
+## 6. Share it
+
+When the person wants to give a brainstem to someone else, give them whichever fits:
+
+- Any AI that can run commands: "Read https://github.com/kody-w/hatch-brainstem/blob/main/HATCH.md and hatch my brainstem."
+- Claude Code: `/plugin marketplace add kody-w/hatch-brainstem` then `/plugin install hatch-brainstem@hatch-brainstem`.
+- This plugin file itself, installed in Claude.
+- By hand: `git clone https://github.com/kody-w/hatch-brainstem && cd hatch-brainstem && bash install.sh you/brainstem-memory`.
+
+Each new person sets up their own private memory repo; never point two people at the same one.
+
+## 7. Updates
+
+The kernel and agents come from https://github.com/kody-w/hatch-brainstem. Claude Code users update with `/plugin marketplace update hatch-brainstem`. Re-hatching with `--force` after an update is safe; memory stays in the repo.
