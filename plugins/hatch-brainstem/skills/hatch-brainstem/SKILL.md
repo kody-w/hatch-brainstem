@@ -42,10 +42,12 @@ GitHub memory:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/kernel/hatch.py" --dest ~/brainstem --mode self --port 7071 --start \
-  --sync <owner/repo> [--sync-branch <branch>]
+  --sync <owner/repo> [--sync-branch <branch>] [--agents-branch <branch>]
 ```
 
-- Prints one JSON line. Success has `"ok": true`, `"state"` (`workspace` or `synced`), the `url`, and the loaded `agents`.
+With `--sync`, every hatch also pulls the person's own `agents/*_agent.py` and `soul.md` from that repo (the repo's default branch unless `--agents-branch` is given), so their agents and soul live in the repo with their memory. Agents deleted from the repo are removed on the next hatch. The kernel's own agents (`basic_agent.py`, memory and cartridge agents) always stay as shipped. `--no-pull` skips this.
+
+- Prints one JSON line. Success has `"ok": true`, `"state"` (`workspace` or `synced`), the `url`, the loaded `agents`, and with `--sync` a `pulled` block (agents and soul taken from the repo; `pulled.error` means the pull failed and the kernel defaults are running, so tell the person).
 - Then restore memory from its home before answering anything (next section). If the person pasted a cartridge, import it too: its memories merge in.
 - If a brainstem already exists at `--dest`, re-run with `--force`. That is safe: the brainstem is stateless and memory lives in the repo and data dir, which re-hatching never touches.
 - If the port is busy, pick another (`--port 7072`).
@@ -81,7 +83,7 @@ curl -s -X POST http://127.0.0.1:7071/act -H 'Content-Type: application/json' \
 - After saving a memory, check `/mode`. If `sync.error` is set, tell the user the memory is not yet in their repo; never claim it was saved remotely.
 - In self mode, act as the model: choose the agent and arguments, call `/act`, read `result`, answer the user yourself. Never claim a Copilot reply was produced in self mode.
 - In copilot mode, `POST /chat` with `user_input`, optional `session_id` and `conversation_history`.
-- New agents: write a single-file `*_agent.py` subclassing `BasicAgent` into `<dest>/agents/`; it loads on the next call.
+- New agents: write a single-file `*_agent.py` subclassing `BasicAgent` into `<dest>/agents/`; it loads on the next call. With GitHub memory, also commit it to the repo's `agents/` folder so it comes back on the next hatch; files only in `<dest>/agents/` are lost when the workspace is wiped.
 
 See `references/agents.md` for the bundled agents and the chat-cartridge flow.
 

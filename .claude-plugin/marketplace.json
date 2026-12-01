@@ -7,7 +7,7 @@
       "name": "hatch-brainstem",
       "source": "./plugins/hatch-brainstem",
       "description": "Lets any AI hatch a stateless RAPP brainstem whose memory lives in the user's own private GitHub repo, then use its agents.",
-      "version": "0.6.0"
+      "version": "0.7.0"
     }
   ]
 }

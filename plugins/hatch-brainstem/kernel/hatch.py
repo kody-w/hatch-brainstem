@@ -11,6 +11,55 @@ import argparse, json, os, shutil, subprocess, sys, time, urllib.request
 KERNEL = os.path.dirname(os.path.abspath(__file__))
 SKIP = {"hatch.py", "__pycache__", "brainstem.json"}
 
+PULLED_LIST = ".pulled.json"  # agents this hatch copied from the repo, so ones deleted upstream get removed
+
+def pull_from_repo(url, branch, dest):
+    """Copy the person's own agents/*_agent.py and soul.md from their repo into the brainstem.
+
+    The repo is the source of truth: its agents and soul win over the kernel's, except the
+    kernel's own files (basic_agent.py and the bundled memory/cartridge agents), which stay
+    as shipped so memory and sync keep working. Never fatal: a failure is reported, not raised.
+    """
+    import tempfile
+    result = {"branch": branch or "default", "agents": [], "soul": False}
+    tmp = tempfile.mkdtemp(prefix="brainstem-pull-")
+    try:
+        cmd = ["git", "clone", "--depth", "1", "--quiet"] + (["--branch", branch] if branch else []) + [url, tmp]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        if r.returncode != 0:
+            result["error"] = (r.stderr or "clone failed").strip()[-300:]
+            return result
+        protected = set(os.listdir(os.path.join(KERNEL, "agents")))
+        agents_dest = os.path.join(dest, "agents")
+        list_path = os.path.join(agents_dest, PULLED_LIST)
+        try:
+            previous = set(json.load(open(list_path)))
+        except Exception:
+            previous = set()
+        src_dir = os.path.join(tmp, "agents")
+        names = sorted(f for f in os.listdir(src_dir) if f.endswith("_agent.py")) if os.path.isdir(src_dir) else []
+        skipped = [f for f in names if f in protected]
+        current = [f for f in names if f not in protected]
+        for f in current:
+            shutil.copy2(os.path.join(src_dir, f), os.path.join(agents_dest, f))
+        for f in previous - set(current):
+            if f not in protected and os.path.isfile(os.path.join(agents_dest, f)):
+                os.remove(os.path.join(agents_dest, f))
+        json.dump(current, open(list_path, "w"))
+        result["agents"] = current
+        if skipped:
+            result["kept_kernel_version_of"] = skipped
+        soul = os.path.join(tmp, "soul.md")
+        if os.path.isfile(soul):
+            shutil.copy2(soul, os.path.join(dest, "soul.md"))
+            result["soul"] = True
+        return result
+    except Exception as e:
+        result["error"] = str(e)[-300:]
+        return result
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dest", required=True)
@@ -22,6 +71,9 @@ def main():
     ap.add_argument("--data-dir", default=None, help="where memory lives (default ~/.rapp-brainstem/data)")
     ap.add_argument("--sync-branch", default=None, help="branch for memory (default main)")
     ap.add_argument("--sync", default=None, help="private git repo for memory: owner/repo or a git URL")
+    ap.add_argument("--agents-branch", default=None,
+                    help="branch of the --sync repo to pull agents/ and soul.md from (default: the repo's default branch)")
+    ap.add_argument("--no-pull", action="store_true", help="do not pull agents/ and soul.md from the --sync repo")
     a = ap.parse_args()
 
     if a.sync and "://" not in a.sync and not a.sync.startswith(("git@", "/", ".")):
@@ -53,6 +105,8 @@ def main():
         else:
             shutil.copy2(src, os.path.join(dest, name))
 
+    pulled = pull_from_repo(a.sync, a.agents_branch, dest) if a.sync and not a.no_pull else None
+
     if not a.no_install:
         cmd = [sys.executable, "-m", "pip", "install", "-q", "-r", os.path.join(dest, "requirements.txt")]
         r = subprocess.run(cmd, capture_output=True, text=True)
@@ -64,6 +118,8 @@ def main():
 
     out = {"ok": True, "state": "synced" if a.sync else "workspace", "dest": dest, "mode": a.mode, "port": a.port,
            "version": open(os.path.join(dest, "VERSION")).read().strip()}
+    if pulled is not None:
+        out["pulled"] = pulled
     if a.start:
         log = open(os.path.join(dest, "brainstem.log"), "a")
         cmd = [sys.executable, os.path.join(dest, "launch.py"), "--mode", a.mode, "--port", str(a.port)]

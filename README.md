@@ -41,7 +41,7 @@ Your brainstem is at `http://127.0.0.1:7071`. Try `curl -s localhost:7071/health
 | ContextMemory | Recalls them |
 | ChatCartridge | Exports a chat (and its memory) as a portable JSON file and resumes it in any AI |
 
-Add your own: drop a single-file `*_agent.py` into `~/brainstem/agents/`.
+Add your own: drop a single-file `*_agent.py` into `~/brainstem/agents/`. With a private repo, keep them in the repo's `agents/` folder (and your `soul.md` at its root): every hatch pulls them in.
 
 ## Needs
 

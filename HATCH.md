@@ -35,10 +35,11 @@ Restore on hatch with `POST /memory {"entries": ...}`; save after every memory c
 
 ```bash
 bash ~/hatch-brainstem/install.sh                     # memory page or own computer
-bash ~/hatch-brainstem/install.sh <owner/repo> [branch]  # GitHub memory
+bash ~/hatch-brainstem/install.sh <owner/repo> [memory-branch] [agents-branch]  # GitHub memory
 ```
 
 - It prints one JSON line. Success has `"ok": true` and `"state"` of `workspace` or `synced`.
+- With a repo, it also pulls the person's own `agents/*_agent.py` and `soul.md` from it (see `pulled` in the output). If `pulled.error` is set, tell them their agents did not load.
 - Restore their memory from its home now (Step 3). If they pasted a chat cartridge, import it too.
 - `memory repo not reachable` means step 3 is incomplete: show the person the `fix` list and wait. Never switch to workspace memory without telling them.
 - Re-running is always safe: the brainstem is stateless and memory is in the repo.
@@ -58,7 +59,7 @@ Tell the person in one line: hatched, synced to which repo, how many memories ca
 - Recall: `{"agent":"ContextMemory","args":{"keywords":["..."]}}`
 - Carry a chat between AIs: `{"agent":"ChatCartridge","args":{"action":"import","cartridge":"<json>"}}` (see `plugins/hatch-brainstem/skills/hatch-brainstem/references/agents.md`).
 - `GET /mode` shows sync status. If `sync.error` is set after a save, tell the person the memory is not in their repo yet. Never claim it was saved when it wasn't.
-- New agents: a single-file `*_agent.py` that subclasses `BasicAgent`, dropped into `~/brainstem/agents/`, loads on the next call.
+- New agents: a single-file `*_agent.py` that subclasses `BasicAgent`, dropped into `~/brainstem/agents/`, loads on the next call. With GitHub memory, commit it to the repo's `agents/` folder too so the next hatch brings it back.
 
 ## Step 6: Stop
 
